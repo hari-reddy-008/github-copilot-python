@@ -1,0 +1,21 @@
+{
+  "description": "Summaries of the project-owner prompts used during the Sudoku development conversation.",
+  "prompts": [
+    {
+      "milestone": "Baseline tests",
+      "prompt": "Create a pytest baseline for the existing Flask Sudoku app and Sudoku logic. Cover board helpers, generation, valid solution properties, clue counts, and routes. Do not modify application code."
+    },
+    {
+      "milestone": "Unique solution generation",
+      "prompt": "Analyze the current generator, then add a solution counter capped at two, uniqueness-preserving clue removal, exact clue-count validation, bounded retries, and focused tests while preserving public function names."
+    },
+    {
+      "milestone": "Difficulty selector",
+      "prompt": "Add Easy, Medium, and Hard selection using 45, 35, and 27 clues. Fetch the selected clue count, handle route errors, keep the controls responsive, and add mocked Flask route tests."
+    },
+    {
+      "milestone": "Complete game features",
+      "prompt": "Implement the timer, server-backed hints, immediate duplicate feedback, authoritative solution checking, themes, responsive accessible Sudoku grid, local Top 10, digit counts, robust request validation, tests, and project documentation without weakening existing tests."
+    }
+  ]
+}

@@ -1,29 +1,103 @@
 <!doctype html>
-<html>
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sudoku Game</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-  <h1>Sudoku Game</h1>
-  <div id="sudoku-board"></div>
-  <div class="controls">
-    <div class="difficulty-control">
-      <label for="difficulty-selector">Difficulty</label>
-      <select id="difficulty-selector">
-        <option value="easy">Easy</option>
-        <option value="medium" selected>Medium</option>
-        <option value="hard">Hard</option>
-      </select>
-    </div>
-    <span id="current-difficulty" aria-live="polite">
-      Current difficulty: <strong>Medium</strong>
-    </span>
-    <button id="new-game">New Game</button>
-    <button id="check-solution">Check Solution</button>
-    <span id="message"></span>
-  </div>
+  <main class="app">
+    <h1>Sudoku Game</h1>
+
+    <section class="game-controls" aria-label="Game controls">
+      <div class="controls">
+        <div class="difficulty-control">
+          <label for="difficulty-selector">Difficulty</label>
+          <select id="difficulty-selector">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+        <span id="current-difficulty" aria-live="polite">
+          Current difficulty: <strong>Medium</strong>
+        </span>
+        <button id="new-game" type="button">New Game</button>
+        <button id="check-solution" type="button">Check Solution</button>
+        <button id="hint-button" type="button">Hint</button>
+        <button id="theme-toggle" type="button" aria-pressed="false">
+          Use dark mode
+        </button>
+      </div>
+      <div class="game-status">
+        <p id="message" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div class="game-stats">
+          <span>
+            Time: <output id="timer" aria-label="Elapsed time">00:00</output>
+          </span>
+          <span>Hints used: <output id="hints-used">0</output></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="board-section" aria-labelledby="board-heading">
+      <h2 id="board-heading" class="visually-hidden">Sudoku puzzle</h2>
+      <div id="sudoku-board" role="group" aria-label="Sudoku grid"></div>
+    </section>
+
+    <section class="number-tracker" aria-labelledby="number-tracker-heading">
+      <h2 id="number-tracker-heading">Digit counts</h2>
+      <p>Each digit should appear 9 times when the puzzle is complete.</p>
+      <ul id="used-numbers">
+        <li data-number-item="1">
+          <span>Digit 1</span><output data-number-count="1">0/9</output>
+        </li>
+        <li data-number-item="2">
+          <span>Digit 2</span><output data-number-count="2">0/9</output>
+        </li>
+        <li data-number-item="3">
+          <span>Digit 3</span><output data-number-count="3">0/9</output>
+        </li>
+        <li data-number-item="4">
+          <span>Digit 4</span><output data-number-count="4">0/9</output>
+        </li>
+        <li data-number-item="5">
+          <span>Digit 5</span><output data-number-count="5">0/9</output>
+        </li>
+        <li data-number-item="6">
+          <span>Digit 6</span><output data-number-count="6">0/9</output>
+        </li>
+        <li data-number-item="7">
+          <span>Digit 7</span><output data-number-count="7">0/9</output>
+        </li>
+        <li data-number-item="8">
+          <span>Digit 8</span><output data-number-count="8">0/9</output>
+        </li>
+        <li data-number-item="9">
+          <span>Digit 9</span><output data-number-count="9">0/9</output>
+        </li>
+      </ul>
+    </section>
+
+    <section class="leaderboard" aria-labelledby="leaderboard-heading">
+      <h2 id="leaderboard-heading">Top 10 Scores</h2>
+      <p id="leaderboard-status" role="status" aria-live="polite"></p>
+      <div class="leaderboard-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Player</th>
+              <th scope="col">Time</th>
+              <th scope="col">Difficulty</th>
+              <th scope="col">Hints</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-entries"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
   <script src="/static/main.js"></script>
 </body>
 </html>

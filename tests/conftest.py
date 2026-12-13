@@ -13,9 +13,23 @@ import app
 @pytest.fixture(autouse=True)
 def reset_current_game():
     """Keep each test independent of the Flask app's shared game state."""
-    app.CURRENT.update({"puzzle": None, "solution": None})
+    app.GAMES.clear()
+    app.CURRENT.clear()
+    app.CURRENT.update({
+        "puzzle": None,
+        "solution": None,
+        "hinted_cells": set(),
+        "hints_used": 0,
+    })
     yield
-    app.CURRENT.update({"puzzle": None, "solution": None})
+    app.GAMES.clear()
+    app.CURRENT.clear()
+    app.CURRENT.update({
+        "puzzle": None,
+        "solution": None,
+        "hinted_cells": set(),
+        "hints_used": 0,
+    })
 
 
 @pytest.fixture
