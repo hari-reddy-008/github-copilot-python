@@ -17,6 +17,18 @@ VALID_SOLUTION = [
     [3, 4, 5, 2, 8, 6, 1, 7, 9],
 ]
 
+KNOWN_UNIQUE_CLUE_POSITIONS = {
+    (0, 0), (0, 1), (0, 4),
+    (1, 0), (1, 3), (1, 4), (1, 5),
+    (2, 1), (2, 2), (2, 7),
+    (3, 0), (3, 4), (3, 8),
+    (4, 0), (4, 3), (4, 5), (4, 8),
+    (5, 0), (5, 4), (5, 8),
+    (6, 1), (6, 6), (6, 7),
+    (7, 3), (7, 4), (7, 5), (7, 8),
+    (8, 4), (8, 7), (8, 8),
+}
+
 
 def assert_board_has_valid_dimensions(board):
     """Assert a Sudoku board has exactly nine rows and nine cells per row."""
@@ -44,6 +56,17 @@ def assert_solution_is_valid(board):
         for box_row in range(0, sudoku_logic.SIZE, 3)
         for box_col in range(0, sudoku_logic.SIZE, 3)
     )
+
+
+def make_known_unique_40_clue_positions():
+    """Extend a known unique 30-clue pattern with ten solution cells."""
+    positions = set(KNOWN_UNIQUE_CLUE_POSITIONS)
+    for row in range(sudoku_logic.SIZE):
+        for col in range(sudoku_logic.SIZE):
+            if len(positions) == 40:
+                return positions
+            positions.add((row, col))
+    return positions
 
 
 def test_create_empty_board_has_nine_rows_and_columns_of_empty_cells():
@@ -96,23 +119,42 @@ def test_fill_board_completes_a_nearly_solved_board(monkeypatch):
     assert board == VALID_SOLUTION
 
 
+def test_count_solutions_returns_one_for_a_completed_board():
+    board = copy.deepcopy(VALID_SOLUTION)
+
+    assert sudoku_logic.count_solutions(board) == 1
+    assert board == VALID_SOLUTION
+
+
+def test_count_solutions_returns_two_for_a_puzzle_with_multiple_solutions():
+    board = sudoku_logic.create_empty_board()
+    original = copy.deepcopy(board)
+
+    assert sudoku_logic.count_solutions(board) == 2
+    assert board == original
+
+
+def test_count_solutions_returns_zero_for_conflicting_givens():
+    board = copy.deepcopy(VALID_SOLUTION)
+    board[0][1] = board[0][0]
+
+    assert sudoku_logic.count_solutions(board) == 0
+
+
 def test_generate_puzzle_has_valid_solution_and_requested_clue_count(monkeypatch):
     clues = 40
-    random_values = iter(
-        value
-        for cell_index in range(sudoku_logic.SIZE * sudoku_logic.SIZE)
-        for value in divmod(cell_index, sudoku_logic.SIZE)
-    )
+    retained_positions = make_known_unique_40_clue_positions()
 
     def fill_with_known_solution(board):
         board[:] = copy.deepcopy(VALID_SOLUTION)
         return True
 
+    def order_removals(positions):
+        positions.sort(key=lambda position: position in retained_positions)
+
     monkeypatch.setattr(sudoku_logic, "fill_board", fill_with_known_solution)
-    # Supply unique coordinates so cell removal is deterministic and terminates.
-    monkeypatch.setattr(
-        sudoku_logic.random, "randrange", lambda stop: next(random_values)
-    )
+    # Remove cells outside a known unique 40-clue subset first.
+    monkeypatch.setattr(sudoku_logic.random, "shuffle", order_removals)
 
     puzzle, solution = sudoku_logic.generate_puzzle(clues=clues)
 
@@ -120,3 +162,32 @@ def test_generate_puzzle_has_valid_solution_and_requested_clue_count(monkeypatch
     assert_board_has_valid_dimensions(solution)
     assert_solution_is_valid(solution)
     assert sum(cell != sudoku_logic.EMPTY for row in puzzle for cell in row) == clues
+    assert sudoku_logic.count_solutions(puzzle) == 1
+    assert solution == VALID_SOLUTION
+
+
+@pytest.mark.parametrize("clues", [-1, 0, 16, 82])
+def test_generate_puzzle_rejects_clue_counts_outside_supported_range(clues):
+    with pytest.raises(ValueError, match="between 17 and 81"):
+        sudoku_logic.generate_puzzle(clues=clues)
+
+
+def test_generate_puzzle_raises_after_bounded_generation_attempts(monkeypatch):
+    attempts = []
+
+    def fill_with_known_solution(board):
+        board[:] = copy.deepcopy(VALID_SOLUTION)
+        return True
+
+    def fail_removal_attempt(board, clues):
+        attempts.append(clues)
+        return False
+
+    monkeypatch.setattr(sudoku_logic, "MAX_GENERATION_ATTEMPTS", 2)
+    monkeypatch.setattr(sudoku_logic, "fill_board", fill_with_known_solution)
+    monkeypatch.setattr(sudoku_logic, "_try_remove_cells", fail_removal_attempt)
+
+    with pytest.raises(RuntimeError, match="after 2 attempts"):
+        sudoku_logic.generate_puzzle(clues=40)
+
+    assert attempts == [40, 40]
