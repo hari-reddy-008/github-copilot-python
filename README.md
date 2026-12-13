@@ -88,7 +88,7 @@ The generator fills a complete valid board, then shuffles candidate clue positio
 github-copilot-python/
 ├── .github/
 │   └── copilot-instructions.md
-├── Screenshots/                 # Capture genuine screenshots here
+├── screenshots/                 
 ├── starter/
 │   ├── app.py
 │   ├── sudoku_logic.py
