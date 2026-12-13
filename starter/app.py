@@ -15,8 +15,18 @@ def index():
 
 @app.route('/new')
 def new_game():
-    clues = int(request.args.get('clues', 35))
-    puzzle, solution = sudoku_logic.generate_puzzle(clues)
+    try:
+        clues = int(request.args.get('clues', 35))
+    except (TypeError, ValueError):
+        return jsonify({
+            'error': 'clues must be an integer between 17 and 81'
+        }), 400
+
+    try:
+        puzzle, solution = sudoku_logic.generate_puzzle(clues)
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+
     CURRENT['puzzle'] = puzzle
     CURRENT['solution'] = solution
     return jsonify({'puzzle': puzzle})

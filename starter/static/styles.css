@@ -59,12 +59,37 @@ h1 {
 }
 
 .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
     margin: 20px auto;
+    padding: 0 12px;
+    box-sizing: border-box;
+}
+
+.difficulty-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+}
+
+.controls select {
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: 16px;
+    border: 1px solid #1976d2;
+    border-radius: 4px;
+    background: #fff;
+    color: #333;
 }
 
 button {
     padding: 8px 18px;
-    margin: 0 8px;
+    margin: 0;
+    min-height: 38px;
     font-size: 16px;
     border: none;
     background: #1976d2;
@@ -79,7 +104,28 @@ button:hover {
 }
 
 #message {
-    margin-left: 20px;
+    flex-basis: 100%;
     font-size: 16px;
     color: #d32f2f;
+}
+
+@media (max-width: 520px) {
+    .controls {
+        gap: 10px;
+    }
+
+    .difficulty-control {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .controls button {
+        width: 100%;
+        max-width: 280px;
+        min-height: 44px;
+    }
+
+    .controls select {
+        min-height: 44px;
+    }
 }

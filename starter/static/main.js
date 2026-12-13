@@ -1,6 +1,32 @@
 // Client-side rendering and interaction for the Flask-backed Sudoku
 const SIZE = 9;
+const DIFFICULTY_CLUES = {
+  easy: 45,
+  medium: 35,
+  hard: 27
+};
 let puzzle = [];
+let newGameRequestId = 0;
+
+async function fetchJson(url, options) {
+  const response = await fetch(url, options);
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error('The server returned an invalid response.');
+  }
+  if (!response.ok) {
+    throw new Error(data.error || `Request failed with status ${response.status}.`);
+  }
+  return data;
+}
+
+function showError(message) {
+  const messageElement = document.getElementById('message');
+  messageElement.style.color = '#d32f2f';
+  messageElement.innerText = message;
+}
 
 function createBoardElement() {
   const boardDiv = document.getElementById('sudoku-board');
@@ -48,10 +74,23 @@ function renderPuzzle(puz) {
 }
 
 async function newGame() {
-  const res = await fetch('/new');
-  const data = await res.json();
-  renderPuzzle(data.puzzle);
-  document.getElementById('message').innerText = '';
+  const requestId = ++newGameRequestId;
+  const selector = document.getElementById('difficulty-selector');
+  const selectedDifficulty = selector.value;
+  const clues = DIFFICULTY_CLUES[selectedDifficulty];
+  const label = selector.options[selector.selectedIndex].text;
+  document.getElementById('current-difficulty').innerText = label;
+
+  try {
+    const data = await fetchJson(`/new?clues=${clues}`);
+    if (requestId !== newGameRequestId) return;
+    renderPuzzle(data.puzzle);
+    document.getElementById('message').innerText = '';
+  } catch (error) {
+    if (requestId !== newGameRequestId) return;
+    const detail = error instanceof Error ? error.message : 'An unexpected error occurred.';
+    showError(`Unable to start a new game: ${detail}`);
+  }
 }
 
 async function checkSolution() {
@@ -66,18 +105,20 @@ async function checkSolution() {
       board[i][j] = val ? parseInt(val, 10) : 0;
     }
   }
-  const res = await fetch('/check', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({board})
-  });
-  const data = await res.json();
   const msg = document.getElementById('message');
-  if (data.error) {
-    msg.style.color = '#d32f2f';
-    msg.innerText = data.error;
+  let data;
+  try {
+    data = await fetchJson('/check', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({board})
+    });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'An unexpected error occurred.';
+    showError(`Unable to check the solution: ${detail}`);
     return;
   }
+
   const incorrect = new Set(data.incorrect.map(x => x[0]*SIZE + x[1]));
   for (let idx = 0; idx < inputs.length; idx++) {
     const inp = inputs[idx];
@@ -100,6 +141,7 @@ async function checkSolution() {
 window.addEventListener('load', () => {
   document.getElementById('new-game').addEventListener('click', newGame);
   document.getElementById('check-solution').addEventListener('click', checkSolution);
+  document.getElementById('difficulty-selector').addEventListener('change', newGame);
   // initialize
   newGame();
 });

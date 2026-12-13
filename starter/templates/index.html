@@ -9,6 +9,17 @@
   <h1>Sudoku Game</h1>
   <div id="sudoku-board"></div>
   <div class="controls">
+    <div class="difficulty-control">
+      <label for="difficulty-selector">Difficulty</label>
+      <select id="difficulty-selector">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+    </div>
+    <span id="current-difficulty" aria-live="polite">
+      Current difficulty: <strong>Medium</strong>
+    </span>
     <button id="new-game">New Game</button>
     <button id="check-solution">Check Solution</button>
     <span id="message"></span>
